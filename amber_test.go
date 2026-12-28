@@ -470,3 +470,19 @@ func generate(tpl string) (string, error) {
 	}
 	return c.CompileString()
 }
+
+func Test_BlankLinesBeforeNestedTag(t *testing.T) {
+	res, err := run("div.content\n\n  div.inner-content Hello!", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(res, `<div class="content"><div class="inner-content">Hello!</div></div>`, t)
+}
+
+func Test_BlankLinesBeforeEachBody(t *testing.T) {
+	res, err := run("each $x in Collection\n\n\n  div.row #{$x}", map[string][]string{"Collection": {"a", "b"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(res, `<div class="row">a</div><div class="row">b</div>`, t)
+}

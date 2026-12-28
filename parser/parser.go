@@ -101,11 +101,6 @@ func (p *Parser) Parse() *Block {
 			break
 		}
 
-		if p.currenttoken.Kind == tokBlank {
-			p.advance()
-			continue
-		}
-
 		block.push(p.parse())
 	}
 
@@ -216,6 +211,10 @@ func (p *Parser) expect(typ rune) *token {
 
 func (p *Parser) advance() {
 	p.currenttoken = p.scanner.Next()
+	// A blank line can also occur before the indent that starts a block.
+	for p.currenttoken != nil && p.currenttoken.Kind == tokBlank {
+		p.currenttoken = p.scanner.Next()
+	}
 }
 
 func (p *Parser) parseExtends() *Block {
@@ -238,11 +237,6 @@ func (p *Parser) parseBlock(parent Node) *Block {
 	for {
 		if p.currenttoken == nil || p.currenttoken.Kind == tokEOF || p.currenttoken.Kind == tokOutdent {
 			break
-		}
-
-		if p.currenttoken.Kind == tokBlank {
-			p.advance()
-			continue
 		}
 
 		if p.currenttoken.Kind == tokId ||
