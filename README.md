@@ -298,7 +298,7 @@ THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## Usage
 
 ```go
-var DefaultOptions = Options{true, false}
+var DefaultOptions = Options{true, false, nil}
 var DefaultDirOptions = DirOptions{".amber", true}
 ```
 
@@ -420,12 +420,16 @@ type Options struct {
 	// Setting if pretty printing is enabled.
 	// Pretty printing ensures that the output html is properly indented and in human readable form.
 	// If disabled, produced HTML is compact. This might be more suitable in production environments.
-	// Defaukt: true
+	// Default: true
 	PrettyPrint bool
 	// Setting if line number emitting is enabled
 	// In this form, Amber emits line number comments in the output template. It is usable in debugging environments.
 	// Default: false
 	LineNumbers bool
+	// Setting the virtual filesystem to use
+	// If set, will attempt to use a virtual filesystem provided instead of os.
+	// Default: nil
+	VirtualFilesystem http.FileSystem
 }
 ```
 
