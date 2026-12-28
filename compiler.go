@@ -507,7 +507,7 @@ func (c *Compiler) visitTag(tag *parser.Tag) {
 			} else if attritem.Value == "" {
 				return ""
 			} else {
-				return attritem.Value
+				return escapeTemplateDelimiters(attritem.Value)
 			}
 		}
 
@@ -591,11 +591,14 @@ func (c *Compiler) visitTag(tag *parser.Tag) {
 var textInterpolateRegexp = regexp.MustCompile(`#\{(.*?)\}`)
 var textEscapeRegexp = regexp.MustCompile(`\{\{(.*?)\}\}`)
 
-func (c *Compiler) visitText(txt *parser.Text) {
-	value := textEscapeRegexp.ReplaceAllStringFunc(txt.Value, func(value string) string {
+func escapeTemplateDelimiters(text string) string {
+	return textEscapeRegexp.ReplaceAllStringFunc(text, func(value string) string {
 		return `{{"{{"}}` + value[2:len(value)-2] + `{{"}}"}}`
 	})
+}
 
+func (c *Compiler) visitText(txt *parser.Text) {
+	value := escapeTemplateDelimiters(txt.Value)
 	value = textInterpolateRegexp.ReplaceAllStringFunc(value, func(value string) string {
 		return c.visitInterpolation(value[2 : len(value)-1])
 	})

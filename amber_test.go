@@ -470,3 +470,11 @@ func generate(tpl string) (string, error) {
 	}
 	return c.CompileString()
 }
+
+func Test_LiteralBracesInAttribute(t *testing.T) {
+	res, err := run(`div[data-colour="{{foo}}"][title="a {{bar}} b"]`, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect(res, `<div data-colour="{{foo}}" title="a {{bar}} b"></div>`, t)
+}
